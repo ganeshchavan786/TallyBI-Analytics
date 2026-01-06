@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TallyBI - Ledgers</title>
+    
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i> TallyBI
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="index.html" class="nav-link">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="sync.html" class="nav-link">
+                            <i class="fas fa-sync"></i>
+                            <span>Sync</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="ledgers.html" class="nav-link active">
+                            <i class="fas fa-book"></i>
+                            <span>Ledgers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="groups.html" class="nav-link">
+                            <i class="fas fa-layer-group"></i>
+                            <span>Groups</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="vouchers.html" class="nav-link">
+                            <i class="fas fa-receipt"></i>
+                            <span>Vouchers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="reports.html" class="nav-link">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Reports</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="page-header">
+                <h1 class="page-title">Ledgers</h1>
+                <p class="page-subtitle">Browse and search ledger accounts</p>
+            </header>
+
+            <!-- Search & Filter -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="grid grid-cols-3">
+                        <div class="form-group">
+                            <label class="form-label">Search</label>
+                            <input type="text" id="searchInput" class="form-input" placeholder="Search by name...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Parent Group</label>
+                            <select id="parentFilter" class="form-select">
+                                <option value="">All Groups</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end;">
+                            <button onclick="clearFilters()" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ledgers Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Ledger Accounts (<span id="ledgerCount">0</span>)</h3>
+                    <button onclick="exportLedgers()" class="btn btn-secondary">
+                        <i class="fas fa-download"></i> Export CSV
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-container" style="overflow-x: auto; max-width: 100%;">
+                        <table class="table" id="ledgersTable" style="min-width: 2500px;">
+                            <thead>
+                                <tr>
+                                    <th style="min-width: 200px; position: sticky; left: 0; background: white; z-index: 10;">Name</th>
+                                    <th style="min-width: 150px;">Parent Group</th>
+                                    <th style="min-width: 100px;">Alias</th>
+                                    <th style="min-width: 150px;">Email</th>
+                                    <th style="min-width: 120px;">Mobile</th>
+                                    <th style="min-width: 200px;">Address</th>
+                                    <th style="min-width: 120px;">State</th>
+                                    <th style="min-width: 100px;">Country</th>
+                                    <th style="min-width: 80px;">Pincode</th>
+                                    <th style="min-width: 150px;">GSTN</th>
+                                    <th style="min-width: 120px;">PAN</th>
+                                    <th style="min-width: 150px;">GST Reg Type</th>
+                                    <th style="min-width: 120px;">GST Supply</th>
+                                    <th style="min-width: 150px;">Bank Name</th>
+                                    <th style="min-width: 150px;">Account No</th>
+                                    <th style="min-width: 100px;">IFSC</th>
+                                    <th style="min-width: 100px;">SWIFT</th>
+                                    <th style="min-width: 120px;">Branch</th>
+                                    <th style="min-width: 120px;" class="text-right">Opening Bal</th>
+                                    <th style="min-width: 120px;" class="text-right">Closing Bal</th>
+                                    <th style="min-width: 100px;" class="text-right">Tax Rate</th>
+                                    <th style="min-width: 150px;">Mailing Name</th>
+                                    <th style="min-width: 150px;">Description</th>
+                                    <th style="min-width: 150px;">Notes</th>
+                                    <th style="min-width: 80px;">Revenue</th>
+                                    <th style="min-width: 100px;">Deemed +ve</th>
+                                    <th style="min-width: 150px;">Acc Holder</th>
+                                    <th style="min-width: 100px;">GST Duty</th>
+                                    <th style="min-width: 100px;">Credit Days</th>
+                                    <th style="min-width: 250px;">GUID</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="30" class="text-center">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div id="pagination" style="display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; padding: 1rem; border-top: 1px solid #e5e7eb;"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Ledger Details Modal -->
+    <div class="modal" id="ledgerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalLedgerName">Ledger Details</h3>
+                <button class="modal-close" onclick="closeModal('ledgerModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="modalLedgerDetails">
+                Loading...
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('ledgerModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script>
+        let currentPage = 1;
+        const pageSize = 50;
+        let totalLedgers = 0;
+        let currentFilters = {};
+
+        async function loadLedgers() {
+            try {
+                const skip = (currentPage - 1) * pageSize;
+                const params = { skip, limit: pageSize, ...currentFilters };
+                
+                const data = await fetchData(() => api.getLedgers(params));
+                
+                totalLedgers = data.total;
+                document.getElementById('ledgerCount').textContent = totalLedgers;
+                
+                const tbody = document.querySelector('#ledgersTable tbody');
+                
+                if (!data.ledgers || data.ledgers.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="30" class="text-center">No ledgers found</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = data.ledgers.map(ledger => `
+                    <tr>
+                        <td style="position: sticky; left: 0; background: white; font-weight: 500;">${ledger.name}</td>
+                        <td>${ledger.parent || '-'}</td>
+                        <td>${ledger.alias || '-'}</td>
+                        <td>${ledger.email || '-'}</td>
+                        <td>${ledger.mobile || '-'}</td>
+                        <td>${ledger.mailing_address || '-'}</td>
+                        <td>${ledger.mailing_state || '-'}</td>
+                        <td>${ledger.mailing_country || '-'}</td>
+                        <td>${ledger.mailing_pincode || '-'}</td>
+                        <td>${ledger.gstn || '-'}</td>
+                        <td>${ledger.it_pan || '-'}</td>
+                        <td>${ledger.gst_registration_type || '-'}</td>
+                        <td>${ledger.gst_supply_type || '-'}</td>
+                        <td>${ledger.bank_name || '-'}</td>
+                        <td>${ledger.bank_account_number || '-'}</td>
+                        <td>${ledger.bank_ifsc || '-'}</td>
+                        <td>${ledger.bank_swift || '-'}</td>
+                        <td>${ledger.bank_branch || '-'}</td>
+                        <td class="text-right">${formatCurrency(ledger.opening_balance)}</td>
+                        <td class="text-right">${formatCurrency(ledger.closing_balance)}</td>
+                        <td class="text-right">${ledger.tax_rate ? ledger.tax_rate + '%' : '-'}</td>
+                        <td>${ledger.mailing_name || '-'}</td>
+                        <td>${ledger.description || '-'}</td>
+                        <td>${ledger.notes || '-'}</td>
+                        <td>${ledger.is_revenue ? 'Yes' : 'No'}</td>
+                        <td>${ledger.is_deemedpositive ? 'Yes' : 'No'}</td>
+                        <td>${ledger.bank_account_holder || '-'}</td>
+                        <td>${ledger.gst_duty_head || '-'}</td>
+                        <td>${ledger.bill_credit_period || '-'}</td>
+                        <td style="font-size: 0.75rem; color: #666;">${ledger.guid}</td>
+                    </tr>
+                `).join('');
+                
+                updatePagination();
+                
+            } catch (error) {
+                console.error('Failed to load ledgers:', error);
+            }
+        }
+
+        function updatePagination() {
+            const totalPages = Math.ceil(totalLedgers / pageSize);
+            const container = document.getElementById('pagination');
+            
+            if (totalPages <= 1) {
+                container.style.display = 'none';
+                return;
+            }
+            
+            container.style.display = 'flex';
+            container.innerHTML = `
+                <button class="btn btn-secondary" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} style="min-width: 120px;">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <span style="padding: 0.75rem 1.5rem; font-weight: 500; background: #f3f4f6; border-radius: 0.375rem;">
+                    Page ${currentPage} of ${totalPages} (Total: ${totalLedgers} ledgers)
+                </span>
+                <button class="btn btn-secondary" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} style="min-width: 120px;">
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            `;
+        }
+
+        function changePage(page) {
+            const totalPages = Math.ceil(totalLedgers / pageSize);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            loadLedgers();
+        }
+
+        async function viewLedgerDetails(guid) {
+            try {
+                const ledger = await fetchData(() => api.getLedgerByGuid(guid));
+                
+                document.getElementById('modalLedgerName').textContent = ledger.name;
+                document.getElementById('modalLedgerDetails').innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                        <div class="form-group"><label class="form-label">Name</label><p>${ledger.name}</p></div>
+                        <div class="form-group"><label class="form-label">Parent Group</label><p>${ledger.parent || '-'}</p></div>
+                        <div class="form-group"><label class="form-label">Alias</label><p>${ledger.alias || '-'}</p></div>
+                        <div class="form-group"><label class="form-label">Email</label><p>${ledger.email || '-'}</p></div>
+                        <div class="form-group"><label class="form-label">Mobile</label><p>${ledger.mobile || '-'}</p></div>
+                        <div class="form-group"><label class="form-label">GSTN</label><p>${ledger.gstn || '-'}</p></div>
+                        <div class="form-group"><label class="form-label">PAN</label><p>${ledger.it_pan || '-'}</p></div>
+                        <div class="form-group"><label class="form-label">Bank Name</label><p>${ledger.bank_name || '-'}</p></div>
+                        <div class="form-group"><label class="form-label">Account Number</label><p>${ledger.bank_account_number || '-'}</p></div>
+                        <div class="form-group"><label class="form-label">IFSC Code</label><p>${ledger.bank_ifsc || '-'}</p></div>
+                        <div class="form-group"><label class="form-label">Opening Balance</label><p>${formatCurrency(ledger.opening_balance)}</p></div>
+                        <div class="form-group"><label class="form-label">Closing Balance</label><p>${formatCurrency(ledger.closing_balance)}</p></div>
+                        <div class="form-group" style="grid-column: span 2;"><label class="form-label">Address</label><p>${ledger.mailing_address || '-'}</p></div>
+                        <div class="form-group"><label class="form-label">State</label><p>${ledger.mailing_state || '-'}</p></div>
+                        <div class="form-group"><label class="form-label">Country</label><p>${ledger.mailing_country || '-'}</p></div>
+                        <div class="form-group" style="grid-column: span 2;"><label class="form-label">GUID</label><p style="font-size: 0.875rem; color: #666;">${ledger.guid}</p></div>
+                    </div>
+                `;
+                
+                openModal('ledgerModal');
+                
+            } catch (error) {
+                showError('Failed to load ledger details');
+            }
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('parentFilter').value = '';
+            currentFilters = {};
+            currentPage = 1;
+            loadLedgers();
+        }
+
+        async function exportLedgers() {
+            try {
+                const data = await fetchData(() => api.getLedgers({ limit: 1000 }));
+                exportToCSV(data.ledgers, 'ledgers.csv');
+                showSuccess('Ledgers exported successfully');
+            } catch (error) {
+                showError('Failed to export ledgers');
+            }
+        }
+
+        // Search with debounce
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', debounce((e) => {
+            currentFilters.search = e.target.value;
+            currentPage = 1;
+            loadLedgers();
+        }, 500));
+
+        // Parent filter
+        document.getElementById('parentFilter').addEventListener('change', (e) => {
+            currentFilters.parent = e.target.value;
+            currentPage = 1;
+            loadLedgers();
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadLedgers);
+    </script>
+</body>
+</html>

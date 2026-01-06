@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TallyBI - Dashboard</title>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/main.css">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i> TallyBI
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="index.html" class="nav-link active">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="sync.html" class="nav-link">
+                            <i class="fas fa-sync"></i>
+                            <span>Sync</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="ledgers.html" class="nav-link">
+                            <i class="fas fa-book"></i>
+                            <span>Ledgers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="groups.html" class="nav-link">
+                            <i class="fas fa-layer-group"></i>
+                            <span>Groups</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="vouchers.html" class="nav-link">
+                            <i class="fas fa-receipt"></i>
+                            <span>Vouchers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="reports.html" class="nav-link">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Reports</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Page Header -->
+            <header class="page-header">
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-subtitle">Overview of your Tally data</p>
+            </header>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-4 mb-4">
+                <div class="stat-card">
+                    <div class="stat-icon primary">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="stat-label">Total Ledgers</div>
+                    <div class="stat-value" id="totalLedgers">-</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                    <div class="stat-label">Total Vouchers</div>
+                    <div class="stat-value" id="totalVouchers">-</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-label">Last Sync</div>
+                    <div class="stat-value text-sm" id="lastSync">Never</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-label">Sync Status</div>
+                    <div class="stat-value text-sm" id="syncStatus">
+                        <span class="badge badge-success">Ready</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-2 mb-4">
+                <!-- Voucher Type Chart -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Voucher Distribution</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="voucherTypeChart" height="250"></canvas>
+                    </div>
+                </div>
+
+                <!-- Top Ledgers Chart -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Top 10 Ledgers</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="topLedgersChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="grid grid-cols-2">
+                <!-- Recent Vouchers -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Vouchers</h3>
+                        <a href="vouchers.html" class="btn btn-secondary btn-sm">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table" id="recentVouchersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Number</th>
+                                        <th>Reference</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="4" class="text-center">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Ledgers -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Ledgers</h3>
+                        <a href="ledgers.html" class="btn btn-secondary btn-sm">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table" id="recentLedgersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Parent</th>
+                                        <th class="text-right">Opening Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="3" class="text-center">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/dashboard.js"></script>
+</body>
+</html>

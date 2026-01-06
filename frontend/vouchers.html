@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TallyBI - Vouchers</title>
+    
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i> TallyBI
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="index.html" class="nav-link">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="sync.html" class="nav-link">
+                            <i class="fas fa-sync"></i>
+                            <span>Sync</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="ledgers.html" class="nav-link">
+                            <i class="fas fa-book"></i>
+                            <span>Ledgers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="groups.html" class="nav-link">
+                            <i class="fas fa-layer-group"></i>
+                            <span>Groups</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="vouchers.html" class="nav-link active">
+                            <i class="fas fa-receipt"></i>
+                            <span>Vouchers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="reports.html" class="nav-link">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Reports</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="page-header">
+                <h1 class="page-title">Vouchers</h1>
+                <p class="page-subtitle">View and manage voucher transactions</p>
+            </header>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title">Filters</h3>
+                </div>
+                <div class="card-body">
+                    <div class="grid grid-cols-4">
+                        <div class="form-group">
+                            <label class="form-label">From Date</label>
+                            <input type="date" id="fromDate" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">To Date</label>
+                            <input type="date" id="toDate" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Voucher Type</label>
+                            <select id="voucherType" class="form-select">
+                                <option value="">All Types</option>
+                                <option value="Payment">Payment</option>
+                                <option value="Receipt">Receipt</option>
+                                <option value="Journal">Journal</option>
+                                <option value="Sales">Sales</option>
+                                <option value="Purchase">Purchase</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Search</label>
+                            <input type="text" id="searchVoucher" class="form-input" placeholder="Search vouchers...">
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <button onclick="loadVouchers()" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        <button onclick="resetFilters()" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vouchers Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Voucher Transactions</h3>
+                    <div class="card-actions">
+                        <span id="voucherCount" class="badge badge-info">0 vouchers</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-container" style="overflow-x: auto; max-width: 100%;">
+                        <table class="table" id="vouchersTable" style="min-width: 1800px;">
+                            <thead>
+                                <tr>
+                                    <th style="min-width: 100px; position: sticky; left: 0; background: white; z-index: 10;">Date</th>
+                                    <th style="min-width: 150px;">Type</th>
+                                    <th style="min-width: 120px;">Voucher No.</th>
+                                    <th style="min-width: 120px;">Ref Number</th>
+                                    <th style="min-width: 100px;">Ref Date</th>
+                                    <th style="min-width: 200px;">Party Name</th>
+                                    <th style="min-width: 150px;">Place of Supply</th>
+                                    <th style="min-width: 250px;">Narration</th>
+                                    <th style="min-width: 80px;">Invoice</th>
+                                    <th style="min-width: 100px;">Accounting</th>
+                                    <th style="min-width: 100px;">Inventory</th>
+                                    <th style="min-width: 80px;">Order</th>
+                                    <th style="min-width: 250px;">GUID</th>
+                                    <th style="min-width: 100px; position: sticky; right: 0; background: white; z-index: 10;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vouchersTableBody">
+                                <tr>
+                                    <td colspan="14" class="text-center">Loading vouchers...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="pagination" id="voucherPagination">
+                        <!-- Pagination will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script>
+        // Initial load with default date range (01-04-2025 to 31-03-2026)
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('fromDate').value = '2025-04-01';
+            document.getElementById('toDate').value = '2026-03-31';
+            loadVouchers();
+        });
+
+        let allVouchers = [];
+        const FETCH_PAGE_SIZE = 1000;
+
+        function parseISODate(dateStr) {
+            if (!dateStr) return null;
+            const d = new Date(dateStr);
+            return Number.isNaN(d.getTime()) ? null : d;
+        }
+
+        async function fetchAllVouchers(paramsBase) {
+            let skip = 0;
+            let total = null;
+            const items = [];
+
+            while (total === null || skip < total) {
+                const pageParams = {
+                    ...paramsBase,
+                    skip: skip,
+                    limit: FETCH_PAGE_SIZE
+                };
+
+                const resp = await api.getVouchers(pageParams);
+                const vouchers = resp?.vouchers || [];
+                total = typeof resp?.total === 'number' ? resp.total : (total ?? 0);
+                items.push(...vouchers);
+
+                skip += FETCH_PAGE_SIZE;
+
+                // Safety break: if API stops returning items, avoid infinite loop
+                if (vouchers.length === 0) break;
+            }
+
+            return items;
+        }
+
+        // Load vouchers
+        async function loadVouchers(skip = 0, limit = 50) {
+            try {
+                showLoader();
+                
+                const fromDate = document.getElementById('fromDate').value;
+                const toDate = document.getElementById('toDate').value;
+                const voucherType = document.getElementById('voucherType').value;
+                const search = document.getElementById('searchVoucher').value;
+                
+                const params = {};
+                if (voucherType) params.voucher_type = voucherType;
+                if (search) params.search = search;
+
+                allVouchers = await fetchAllVouchers(params);
+                hideLoader();
+
+                const fromD = parseISODate(fromDate);
+                const toD = parseISODate(toDate);
+                const filtered = allVouchers.filter(v => {
+                    const vd = parseISODate(v.date);
+                    if (!vd) return true;
+                    if (fromD && vd < fromD) return false;
+                    if (toD && vd > toD) return false;
+                    return true;
+                });
+
+                const pageVouchers = filtered.slice(skip, skip + limit);
+                displayVouchers(pageVouchers);
+                updatePagination(filtered.length, skip, limit);
+                document.getElementById('voucherCount').textContent = `${filtered.length} vouchers`;
+                
+            } catch (error) {
+                hideLoader();
+                console.error('Failed to load vouchers:', error);
+                document.getElementById('vouchersTableBody').innerHTML = 
+                    '<tr><td colspan="14" class="text-center">Failed to load vouchers</td></tr>';
+            }
+        }
+
+        // Display vouchers with all 13 fields + Actions
+        function displayVouchers(vouchers) {
+            const tbody = document.getElementById('vouchersTableBody');
+            
+            if (!vouchers || vouchers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="14" class="text-center">No vouchers found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = vouchers.map(voucher => {
+                const truncateNarration = (text) => {
+                    if (!text) return '-';
+                    return text.length > 50 ? text.substring(0, 50) + '...' : text;
+                };
+                
+                return `
+                <tr>
+                    <td style="position: sticky; left: 0; background: white; font-weight: 500; z-index: 5;">${formatDate(voucher.date)}</td>
+                    <td><span class="badge badge-info">${voucher.voucher_type}</span></td>
+                    <td>${voucher.voucher_number}</td>
+                    <td>${voucher.reference_number || '-'}</td>
+                    <td>${voucher.reference_date ? formatDate(voucher.reference_date) : '-'}</td>
+                    <td>${voucher.party_name || '-'}</td>
+                    <td>${voucher.place_of_supply || '-'}</td>
+                    <td title="${voucher.narration || ''}">${truncateNarration(voucher.narration)}</td>
+                    <td>${voucher.is_invoice ? 'Yes' : 'No'}</td>
+                    <td>${voucher.is_accounting_voucher ? 'Yes' : 'No'}</td>
+                    <td>${voucher.is_inventory_voucher ? 'Yes' : 'No'}</td>
+                    <td>${voucher.is_order_voucher ? 'Yes' : 'No'}</td>
+                    <td style="font-size: 0.75rem; color: #666;">${voucher.guid}</td>
+                    <td style="position: sticky; right: 0; background: white; z-index: 5;">
+                        <button onclick="viewVoucher('${voucher.guid}')" class="btn btn-sm btn-primary" title="View Details">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                    </td>
+                </tr>
+            `;
+            }).join('');
+        }
+
+        // Update pagination
+        function updatePagination(total, skip, limit) {
+            const pagination = document.getElementById('voucherPagination');
+            const totalPages = Math.ceil(total / limit);
+            const currentPage = Math.floor(skip / limit) + 1;
+            
+            let html = '';
+            
+            // Previous button
+            if (currentPage > 1) {
+                html += `<button onclick="loadVouchers(${(currentPage - 2) * limit}, ${limit})" class="btn btn-secondary">Previous</button>`;
+            }
+            
+            // Page numbers
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+            
+            for (let i = startPage; i <= endPage; i++) {
+                const active = i === currentPage ? 'btn-primary' : 'btn-secondary';
+                html += `<button onclick="loadVouchers(${(i - 1) * limit}, ${limit})" class="btn ${active}">${i}</button>`;
+            }
+            
+            // Next button
+            if (currentPage < totalPages) {
+                html += `<button onclick="loadVouchers(${currentPage * limit}, ${limit})" class="btn btn-secondary">Next</button>`;
+            }
+            
+            // Info
+            html += `<span class="pagination-info">Page ${currentPage} of ${totalPages} (${total} total)</span>`;
+            
+            pagination.innerHTML = html;
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('fromDate').value = '';
+            document.getElementById('toDate').value = '';
+            document.getElementById('voucherType').value = '';
+            document.getElementById('searchVoucher').value = '';
+            loadVouchers();
+        }
+
+        // View voucher details
+        async function viewVoucher(guid) {
+            try {
+                const response = await fetch(`/api/v1/vouchers/${guid}/details`);
+                if (!response.ok) throw new Error('Failed to fetch voucher details');
+                
+                const data = await response.json();
+                showVoucherModal(data);
+            } catch (error) {
+                console.error('Error fetching voucher details:', error);
+                alert('Failed to load voucher details');
+            }
+        }
+
+        // Show voucher modal
+        function showVoucherModal(data) {
+            const modal = document.getElementById('voucherModal');
+            const voucher = data.voucher;
+            const entries = data.entries || [];
+            const inventory = data.inventory || [];
+            const bills = data.bills || [];
+            const bank = data.bank || [];
+            
+            // Set voucher header
+            document.getElementById('modalVoucherType').textContent = voucher.voucher_type;
+            document.getElementById('modalVoucherNumber').textContent = voucher.voucher_number;
+            document.getElementById('modalVoucherDate').textContent = voucher.date;
+            document.getElementById('modalPartyName').textContent = voucher.party_name || '-';
+            document.getElementById('modalNarration').textContent = voucher.narration || '-';
+            
+            // Build ledger entries table
+            let entriesHtml = '';
+            entries.forEach(entry => {
+                const amount = parseFloat(entry.amount);
+                const drAmount = amount < 0 ? Math.abs(amount).toFixed(2) : '-';
+                const crAmount = amount >= 0 ? Math.abs(amount).toFixed(2) : '-';
+                
+                entriesHtml += `
+                    <tr>
+                        <td>${entry.ledger}</td>
+                        <td style="text-align: right;">${drAmount !== '-' ? formatNumber(drAmount) : '-'}</td>
+                        <td style="text-align: right;">${crAmount !== '-' ? formatNumber(crAmount) : '-'}</td>
+                    </tr>
+                `;
+            });
+            
+            // Add totals row
+            entriesHtml += `
+                <tr style="font-weight: 600; border-top: 2px solid #333;">
+                    <td>Total</td>
+                    <td style="text-align: right;">${formatNumber(data.total_dr.toFixed(2))}</td>
+                    <td style="text-align: right;">${formatNumber(data.total_cr.toFixed(2))}</td>
+                </tr>
+            `;
+            
+            document.getElementById('modalEntriesBody').innerHTML = entriesHtml;
+            
+            // Build inventory items table
+            let inventoryHtml = '';
+            if (inventory.length > 0) {
+                inventory.forEach(item => {
+                    inventoryHtml += `
+                        <tr>
+                            <td>${item.item}</td>
+                            <td style="text-align: right;">${item.quantity}</td>
+                            <td style="text-align: right;">${formatNumber(item.rate.toFixed(2))}</td>
+                            <td style="text-align: right;">${formatNumber(item.amount.toFixed(2))}</td>
+                            <td>${item.godown || '-'}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                inventoryHtml = '<tr><td colspan="5" style="text-align: center; color: #6b7280; padding: 20px;">No inventory items</td></tr>';
+            }
+            document.getElementById('modalInventoryBody').innerHTML = inventoryHtml;
+            
+            // Build bills table
+            let billsHtml = '';
+            if (bills.length > 0) {
+                bills.forEach(bill => {
+                    billsHtml += `
+                        <tr>
+                            <td>${bill.name}</td>
+                            <td>${bill.billtype || '-'}</td>
+                            <td style="text-align: right;">${formatNumber(bill.amount.toFixed(2))}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                billsHtml = '<tr><td colspan="3" style="text-align: center; color: #6b7280; padding: 20px;">No bill allocations</td></tr>';
+            }
+            document.getElementById('modalBillsBody').innerHTML = billsHtml;
+            
+            // Build bank details table
+            let bankHtml = '';
+            if (bank.length > 0) {
+                bank.forEach(b => {
+                    bankHtml += `
+                        <tr>
+                            <td>${b.transaction_type || '-'}</td>
+                            <td>${b.instrument_number || '-'}</td>
+                            <td>${b.instrument_date || '-'}</td>
+                            <td>${b.bank_name || '-'}</td>
+                            <td style="text-align: right;">${b.amount ? formatNumber(b.amount.toFixed(2)) : '-'}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                bankHtml = '<tr><td colspan="5" style="text-align: center; color: #6b7280; padding: 20px;">No bank details</td></tr>';
+            }
+            document.getElementById('modalBankBody').innerHTML = bankHtml;
+            
+            // Update tab badges
+            document.getElementById('inventoryCount').textContent = inventory.length;
+            document.getElementById('billsCount').textContent = bills.length;
+            document.getElementById('bankCount').textContent = bank.length;
+            
+            // Show first tab by default
+            showTab('ledger');
+            
+            // Show modal
+            modal.style.display = 'block';
+        }
+        
+        // Switch tabs
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + 'Tab').style.display = 'block';
+            
+            // Add active class to selected tab button
+            document.getElementById(tabName + 'Btn').classList.add('active');
+        }
+
+        // Close modal
+        function closeVoucherModal() {
+            document.getElementById('voucherModal').style.display = 'none';
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('voucherModal');
+            if (event.target === modal) {
+                closeVoucherModal();
+            }
+        }
+
+        // Format number with commas
+        function formatNumber(num) {
+            return parseFloat(num).toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+    </script>
+
+    <!-- Voucher Details Modal -->
+    <div id="voucherModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5);">
+        <div style="background-color: #fff; margin: 5% auto; padding: 0; border-radius: 8px; width: 80%; max-width: 800px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            <!-- Modal Header -->
+            <div style="padding: 20px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="margin: 0; font-size: 1.5rem; color: #1f2937;">
+                    <span id="modalVoucherType"></span> #<span id="modalVoucherNumber"></span>
+                </h2>
+                <button onclick="closeVoucherModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #6b7280;">&times;</button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div style="padding: 20px;">
+                <!-- Voucher Info -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; padding: 15px; background-color: #f9fafb; border-radius: 6px;">
+                    <div>
+                        <strong style="color: #6b7280; font-size: 0.875rem;">Date:</strong>
+                        <div id="modalVoucherDate" style="font-size: 1rem; color: #1f2937; margin-top: 4px;"></div>
+                    </div>
+                    <div>
+                        <strong style="color: #6b7280; font-size: 0.875rem;">Party:</strong>
+                        <div id="modalPartyName" style="font-size: 1rem; color: #1f2937; margin-top: 4px;"></div>
+                    </div>
+                    <div style="grid-column: 1 / -1;">
+                        <strong style="color: #6b7280; font-size: 0.875rem;">Narration:</strong>
+                        <div id="modalNarration" style="font-size: 0.875rem; color: #4b5563; margin-top: 4px; font-style: italic;"></div>
+                    </div>
+                </div>
+                
+                <!-- Tabs -->
+                <div style="border-bottom: 2px solid #e5e7eb; margin-bottom: 20px;">
+                    <div style="display: flex; gap: 5px;">
+                        <button id="ledgerBtn" class="tab-btn active" onclick="showTab('ledger')" style="padding: 10px 20px; border: none; background: none; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 500; color: #6b7280;">
+                            Ledger Entries
+                        </button>
+                        <button id="inventoryBtn" class="tab-btn" onclick="showTab('inventory')" style="padding: 10px 20px; border: none; background: none; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 500; color: #6b7280;">
+                            Items <span id="inventoryCount" style="background: #e5e7eb; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; margin-left: 5px;">0</span>
+                        </button>
+                        <button id="billsBtn" class="tab-btn" onclick="showTab('bills')" style="padding: 10px 20px; border: none; background: none; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 500; color: #6b7280;">
+                            Bills <span id="billsCount" style="background: #e5e7eb; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; margin-left: 5px;">0</span>
+                        </button>
+                        <button id="bankBtn" class="tab-btn" onclick="showTab('bank')" style="padding: 10px 20px; border: none; background: none; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 500; color: #6b7280;">
+                            Bank <span id="bankCount" style="background: #e5e7eb; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; margin-left: 5px;">0</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Tab Contents -->
+                
+                <!-- Ledger Entries Tab -->
+                <div id="ledgerTab" class="tab-content">
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background-color: #f3f4f6; border-bottom: 2px solid #e5e7eb;">
+                                    <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151;">Ledger</th>
+                                    <th style="padding: 12px; text-align: right; font-weight: 600; color: #374151;">Debit</th>
+                                    <th style="padding: 12px; text-align: right; font-weight: 600; color: #374151;">Credit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalEntriesBody">
+                                <!-- Entries will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Inventory Items Tab -->
+                <div id="inventoryTab" class="tab-content" style="display: none;">
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background-color: #f3f4f6; border-bottom: 2px solid #e5e7eb;">
+                                    <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151;">Item</th>
+                                    <th style="padding: 12px; text-align: right; font-weight: 600; color: #374151;">Quantity</th>
+                                    <th style="padding: 12px; text-align: right; font-weight: 600; color: #374151;">Rate</th>
+                                    <th style="padding: 12px; text-align: right; font-weight: 600; color: #374151;">Amount</th>
+                                    <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151;">Godown</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalInventoryBody">
+                                <!-- Inventory items will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Bills Tab -->
+                <div id="billsTab" class="tab-content" style="display: none;">
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background-color: #f3f4f6; border-bottom: 2px solid #e5e7eb;">
+                                    <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151;">Bill Name</th>
+                                    <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151;">Type</th>
+                                    <th style="padding: 12px; text-align: right; font-weight: 600; color: #374151;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalBillsBody">
+                                <!-- Bills will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Bank Details Tab -->
+                <div id="bankTab" class="tab-content" style="display: none;">
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background-color: #f3f4f6; border-bottom: 2px solid #e5e7eb;">
+                                    <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151;">Type</th>
+                                    <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151;">Instrument No</th>
+                                    <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151;">Date</th>
+                                    <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151;">Bank</th>
+                                    <th style="padding: 12px; text-align: right; font-weight: 600; color: #374151;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalBankBody">
+                                <!-- Bank details will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Modal Footer -->
+            <div style="padding: 15px 20px; border-top: 1px solid #e5e7eb; text-align: right;">
+                <button onclick="closeVoucherModal()" class="btn btn-secondary">Close</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

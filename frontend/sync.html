@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TallyBI - Sync</title>
+    
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i> TallyBI
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="index.html" class="nav-link">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="sync.html" class="nav-link active">
+                            <i class="fas fa-sync"></i>
+                            <span>Sync</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="ledgers.html" class="nav-link">
+                            <i class="fas fa-book"></i>
+                            <span>Ledgers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="groups.html" class="nav-link">
+                            <i class="fas fa-layer-group"></i>
+                            <span>Groups</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="vouchers.html" class="nav-link">
+                            <i class="fas fa-receipt"></i>
+                            <span>Vouchers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="reports.html" class="nav-link">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Reports</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="page-header">
+                <h1 class="page-title">Tally Sync</h1>
+                <p class="page-subtitle">Synchronize data from Tally Prime</p>
+            </header>
+
+            <!-- Tally Connection Status -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title">Tally Connection</h3>
+                    <button onclick="checkConnection()" class="btn btn-secondary">
+                        <i class="fas fa-plug"></i> Test Connection
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="connectionStatus">
+                        <p>Click "Test Connection" to check Tally status</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sync Configuration -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title">Sync Configuration</h3>
+                </div>
+                <div class="card-body">
+                    <div class="grid grid-cols-2">
+                        <div class="form-group">
+                            <label class="form-label">Company Name (Optional)</label>
+                            <input type="text" id="companyName" class="form-input" placeholder="Leave blank for active company">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Sync Type</label>
+                            <select id="syncType" class="form-select">
+                                <option value="full">Full Sync</option>
+                                <option value="incremental">Incremental Sync</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2" id="dateRangeSection">
+                        <div class="form-group">
+                            <label class="form-label">From Date</label>
+                            <input type="date" id="fromDate" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">To Date</label>
+                            <input type="date" id="toDate" class="form-input">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sync Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title">Actions</h3>
+                </div>
+                <div class="card-body">
+                    <div style="display: flex; gap: 1rem;">
+                        <button onclick="startSync()" class="btn btn-primary" id="syncButton">
+                            <i class="fas fa-sync"></i> Start Sync
+                        </button>
+                        <button onclick="getSyncStatus()" class="btn btn-secondary">
+                            <i class="fas fa-info-circle"></i> Check Status
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sync Progress -->
+            <div class="card mb-4" id="progressCard" style="display: none;">
+                <div class="card-header">
+                    <h3 class="card-title">Sync Progress</h3>
+                </div>
+                <div class="card-body">
+                    <div id="progressInfo">
+                        <p id="progressMessage">Initializing...</p>
+                        <div style="background: #e5e7eb; height: 20px; border-radius: 10px; margin-top: 1rem;">
+                            <div id="progressBar" style="background: #3b82f6; height: 100%; border-radius: 10px; width: 0%; transition: width 0.3s;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sync History -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Sync History</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="table" id="syncHistoryTable">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Company</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Records</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" class="text-center">No sync history available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script>
+        // Set default dates
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date();
+            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            
+            document.getElementById('fromDate').value = firstDay.toISOString().split('T')[0];
+            document.getElementById('toDate').value = today.toISOString().split('T')[0];
+        });
+
+        // Check Tally connection
+        async function checkConnection() {
+            try {
+                showLoader();
+                const status = await api.checkTallyConnection();
+                hideLoader();
+                
+                const statusDiv = document.getElementById('connectionStatus');
+                
+                if (status.status === 'connected') {
+                    statusDiv.innerHTML = `
+                        <div style="color: var(--success);">
+                            <i class="fas fa-check-circle"></i>
+                            <strong>Connected</strong> - ${status.message}
+                        </div>
+                    `;
+                    showSuccess('Tally connection successful');
+                } else {
+                    statusDiv.innerHTML = `
+                        <div style="color: var(--error);">
+                            <i class="fas fa-times-circle"></i>
+                            <strong>Disconnected</strong> - ${status.message}
+                        </div>
+                    `;
+                    showError('Cannot connect to Tally');
+                }
+            } catch (error) {
+                hideLoader();
+                showError('Failed to check connection: ' + error.message);
+            }
+        }
+
+        // Start sync
+        async function startSync() {
+            const syncType = document.getElementById('syncType').value;
+            const company = document.getElementById('companyName').value || null;
+            const fromDate = document.getElementById('fromDate').value;
+            const toDate = document.getElementById('toDate').value;
+            
+            if (syncType === 'full' && (!fromDate || !toDate)) {
+                showWarning('Please select date range for full sync');
+                return;
+            }
+            
+            try {
+                const syncButton = document.getElementById('syncButton');
+                syncButton.disabled = true;
+                syncButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...';
+                
+                document.getElementById('progressCard').style.display = 'block';
+                document.getElementById('progressMessage').textContent = 'Starting sync...';
+                document.getElementById('progressBar').style.width = '10%';
+                
+                let result;
+                if (syncType === 'full') {
+                    result = await api.fullSync({
+                        company: company,
+                        from_date: fromDate,
+                        to_date: toDate
+                    });
+                } else {
+                    result = await api.incrementalSync({
+                        company: company
+                    });
+                }
+                
+                document.getElementById('progressBar').style.width = '100%';
+                document.getElementById('progressMessage').textContent = 'Sync completed successfully!';
+                
+                showSuccess('Data synchronized successfully');
+                
+                setTimeout(() => {
+                    syncButton.disabled = false;
+                    syncButton.innerHTML = '<i class="fas fa-sync"></i> Start Sync';
+                    document.getElementById('progressCard').style.display = 'none';
+                    loadSyncHistory();
+                }, 2000);
+                
+            } catch (error) {
+                const syncButton = document.getElementById('syncButton');
+                syncButton.disabled = false;
+                syncButton.innerHTML = '<i class="fas fa-sync"></i> Start Sync';
+                
+                document.getElementById('progressMessage').textContent = 'Sync failed: ' + error.message;
+                showError('Sync failed: ' + error.message);
+            }
+        }
+
+        // Get sync status
+        async function getSyncStatus() {
+            try {
+                const status = await api.getSyncStatus();
+                
+                if (status.is_running) {
+                    showInfo('Sync is currently running...');
+                    document.getElementById('progressCard').style.display = 'block';
+                    document.getElementById('progressMessage').textContent = 
+                        `${status.current_operation || 'Processing'}... ${status.progress_percentage || 0}%`;
+                } else {
+                    showInfo('No sync is currently running');
+                    if (status.last_sync_at) {
+                        showInfo(`Last sync: ${formatDateTime(status.last_sync_at)}`);
+                    }
+                }
+            } catch (error) {
+                showError('Failed to get sync status');
+            }
+        }
+
+        // Load sync history
+        async function loadSyncHistory() {
+            try {
+                const history = await api.getSyncHistory(10);
+                const tbody = document.querySelector('#syncHistoryTable tbody');
+                
+                if (!history || history.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center">No sync history available</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = history.map(item => `
+                    <tr>
+                        <td>${formatDateTime(item.timestamp)}</td>
+                        <td>${item.company || '-'}</td>
+                        <td><span class="badge badge-info">${item.type}</span></td>
+                        <td><span class="badge badge-${item.status === 'completed' ? 'success' : 'error'}">${item.status}</span></td>
+                        <td>${item.records_synced || 0}</td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Failed to load sync history:', error);
+            }
+        }
+
+        // Auto-check connection on page load
+        setTimeout(checkConnection, 1000);
+    </script>
+</body>
+</html>

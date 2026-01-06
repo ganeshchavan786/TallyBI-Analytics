@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  tallybi:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: tallybi-app
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=False
+      - TALLY_SERVER=host.docker.internal
+      - TALLY_PORT=9000
+      - DATABASE_URL=sqlite:///./tally.db
+    volumes:
+      - ../tally.db:/app/tally.db
+      - ../logs:/app/logs
+    restart: unless-stopped
+    networks:
+      - tallybi-network
+
+networks:
+  tallybi-network:
+    driver: bridge
